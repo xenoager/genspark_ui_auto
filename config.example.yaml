@@ -1,0 +1,77 @@
+project:
+  log_level: "INFO"
+  artifacts_dir: "artifacts"
+  downloads_dir: "downloads"
+
+google:
+  # auth_mode:
+  # - service_account: 서비스계정(JSON)
+  # - oauth: 내 구글 계정(OAuth) (개인 Drive 업로드 권장)
+  auth_mode: "oauth"
+  oauth_client_json: "secrets/oauth_client.json"  # oauth 모드: OAuth 클라이언트(Desktop App)
+  oauth_token_json: "secrets/oauth_token.json"    # oauth 모드: 1회 로그인 후 생성되는 토큰
+  service_account_json: "secrets/service_account.json"
+  sheet_id: "PUT_YOUR_SHEET_ID"
+  worksheet_name: "Youtube 자동화 시트"
+  drive_parent_folder_id: "PUT_PARENT_FOLDER_ID"   # 예: 17.댕냥건강연구소 폴더 ID
+
+sheet_columns:
+  id: "ID"
+  prompt_prefix: "Image_Prompt"   # Image_Prompt1~5
+  image_prefix: "Image"           # Image1~5
+  prompt_count: 5
+
+processing:
+  # 특정 ID부터 시작하고 싶으면 start_id에 값을 넣으세요 (예: "5").
+  # 비워두면 start_row부터 시작합니다.
+  start_id: ""
+  start_row: 2
+  max_rows: 0        # 0 = 제한 없음
+  clean_downloads_on_start: true  # 시작 시 downloads 폴더 비우기
+  # 아래로 내려가며 프롬프트를 채우는 형태라면, 첫 "빈 프롬프트" 행에서 더 이상 작업이 없다고 보고 중단할 수 있습니다.
+  stop_when_prompt1_empty: true
+  stop_when_all_prompts_empty: true
+  retries:
+    attempts: 2
+    delay_seconds: 3
+
+genspark:
+  url: "https://www.genspark.ai/agents?id=PUT_YOUR_AGENT_ID"
+  profile_dir: "C:/genspark_profile"   # Windows 예시. 최초 로그인 세션 저장용.
+  headless: false
+  login_grace_seconds: 20  # 브라우저가 뜬 뒤 수동 로그인/2FA 대응 유예(초). 0이면 대기 없음.
+  aspect_ratio: "9:16"  # 자동으로 비율 선택(예: 9:16)
+  # Windows에서 Playwright chromium이 바로 종료(TargetClosedError)되면 아래를 "chrome"으로 바꿔 시스템 Chrome을 쓰세요.
+  browser_channel: "chromium"
+  viewport:
+    width: 1500
+    height: 900
+  timeouts_ms:
+    ready: 240000
+    download: 240000
+    viewer_open: 30000
+
+  selectors:
+    aspect_ratio_button: "div.model-button.aspect-ratio-selector"
+    ratio_option: "div.ratio-option"
+    # DevTools에서 querySelector로 테스트할 때는 반드시 아래처럼 [] 문법을 사용합니다.
+    #   document.querySelector("textarea[name='query']")  ✅
+    #   document.querySelector("textarea(name='query')")   ❌ (SyntaxError)
+    prompt_input: "textarea[name='query']"
+    send_button: "div.enter-icon-wrapper"
+
+    # 결과(생성된 이미지 카드/썸네일) 목록
+    result_items: "div.generated-images div.main-image-item"
+    # 결과 카드 안에서 실제 원본 파일 URL이 걸린 img만 잡도록 필터링
+    result_item_image: "img[src*='/api/files/']"
+
+    # (있으면) 결과 카드 안의 직접 다운로드 버튼
+    # (있으면) 결과 카드 안의 직접 다운로드 버튼
+    direct_download_button: "button.download-button"
+
+    # 이미지 클릭 후 열리는 뷰어의 다운로드 버튼
+    # 이미지 클릭 후 열리는 뷰어의 다운로드 버튼
+    viewer_download_button: "button.download-button"
+
+    # 뷰어에서 큰 이미지(좌표 클릭 fallback 기준)
+    viewer_main_image: "div[role='dialog'] img, img[src*='genspark.ai/api/files']"
